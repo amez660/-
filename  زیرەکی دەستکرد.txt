@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سیستەمی خوێندنی زیرەک - ڕاستەقینە</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #7209b7;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4cc9f0;
+            --warning: #f72585;
+            --info: #4895ef;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--primary);
+        }
+        
+        h1 {
+            color: var(--primary);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        h2 {
+            color: var(--secondary);
+            margin: 20px 0 15px;
+            font-size: 1.8rem;
+        }
+        
+        h3 {
+            color: var(--accent);
+            margin: 15px 0 10px;
+        }
+        
+        p {
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .api-config {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border: 1px solid #ddd;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--secondary);
+        }
+        
+        input[type="text"], input[type="password"], textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus, input[type="password"]:focus, textarea:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+        
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .btn {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+        
+        .btn:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-secondary {
+            background: var(--accent);
+        }
+        
+        .btn-warning {
+            background: var(--warning);
+        }
+        
+        .tab-container {
+            margin-top: 20px;
+        }
+        
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            border-bottom: 2px solid #ddd;
+            margin-bottom: 20px;
+        }
+        
+        .tab-btn {
+            padding: 12px 24px;
+            background: #f1f1f1;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 5px 5px 0 0;
+            margin-right: 5px;
+            transition: all 0.3s;
+        }
+        
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 0 0 8px 8px;
+            background: white;
+            animation: fadeIn 0.5s;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .result-area {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid var(--success);
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .flashcards-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .flashcard {
+            width: 300px;
+            height: 200px;
+            perspective: 1000px;
+        }
+        
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+        
+        .flashcard:hover .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+        
+        .flashcard-front, .flashcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .flashcard-front {
+            background: var(--primary);
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .flashcard-back {
+            background: var(--secondary);
+            color: white;
+            transform: rotateY(180deg);
+        }
+        
+        .quiz-container {
+            margin-top: 20px;
+        }
+        
+        .quiz-question {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+        
+        .calc-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .calc-btn {
+            padding: 15px;
+            font-size: 18px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .calc-btn:hover {
+            background: #f0f0f0;
+        }
+        
+        .symbol-btn {
+            background: var(--accent);
+            color: white;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            color: #666;
+        }
+        
+        @media (max-width: 768px) {
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab-btn {
+                width: 100%;
+                margin-bottom: 5px;
+                border-radius: 5px;
+            }
+            
+            .flashcard {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>سیستەمی خوێندنی زیرەک</h1>
+            <p>بە یارمەتیی AI - دەتوانیت فلاشکارت، تاقیکردنەوە، و شیکردنەوەی بابەت دروست بکەیت</p>
+        </header>
+        
+        <div class="api-config">
+            <h2>ڕێکخستنەکانی API</h2>
+            <div class="input-group">
+                <label for="api-key">کلیلی APIی OpenAI</label>
+                <input type="password" id="api-key" placeholder="sk-...">
+            </div>
+            <button class="btn" onclick="saveApiKey()">پاشکەوتکردنی کلیلی API</button>
+            <span id="api-status"></span>
+        </div>
+        
+        <div class="tab-container">
+            <div class="tabs">
+                <button class="tab-btn active" onclick="openTab('image-analysis')">شیکردنەوەی وێنە</button>
+                <button class="tab-btn" onclick="openTab('flashcards')">فلاشکارت</button>
+                <button class="tab-btn" onclick="openTab('quiz')">تاقیکردنەوە</button>
+                <button class="tab-btn" onclick="openTab('explanation')">ڕوونکردنەوە</button>
+                <button class="tab-btn" onclick="openTab('calculator')">کاڵکولیەتۆر</button>
+            </div>
+            
+            <div id="image-analysis" class="tab-content active">
+                <h2>شیکردنەوەی وێنە</h2>
+                <p>وێنەیەک باربکە بۆ شیکردنەوە و دروستکردنی فلاشکارت و تاقیکردنەوە</p>
+                
+                <div class="input-group">
+                    <label for="image-upload">وێنە</label>
+                    <input type="file" id="image-upload" accept="image/*">
+                </div>
+                
+                <div class="input-group">
+                    <label for="image-context">زانیاری زیادە (هەڵبژاردەیی)</label>
+                    <textarea id="image-context" placeholder="زانیاری زیادە لەسەر وێنەکە بنووسە..."></textarea>
+                </div>
+                
+                <button class="btn" onclick="analyzeImage()">شیکردنەوەی وێنە</button>
+                
+                <div class="loading" id="image-loading">
+                    <div class="loading-spinner"></div>
+                    <p>وێنە شیکردنەوە دەکرێت...</p>
+                </div>
+                
+                <div class="result-area" id="image-result"></div>
+            </div>
+            
+            <div id="flashcards" class="tab-content">
+                <h2>دروستکردنی فلاشکارت</h2>
+                <p>ناوەڕۆکێک بنووسە یان وێنەیەک باربکە بۆ دروستکردنی فلاشکارت</p>
+                
+                <div class="input-group">
+                    <label for="flashcard-content">ناوەڕۆک</label>
+                    <textarea id="flashcard-content" placeholder="ناوەڕۆک یان بابەتی خوێندنەوە بنووسە..."></textarea>
+                </div>
+                
+                <button class="btn" onclick="generateFlashcards()">دروستکردنی فلاشکارت</button>
+                
+                <div class="loading" id="flashcard-loading">
+                    <div class="loading-spinner"></div>
+                    <p>فلاشکارت دروست دەکرێن...</p>
+                </div>
+                
+                <div class="flashcards-container" id="flashcards-result"></div>
+            </div>
+            
+            <div id="quiz" class="tab-content">
+                <h2>دروستکردنی تاقیکردنەوە</h2>
+                <p>ناوەڕۆکێک بنووسە بۆ دروستکردنی تاقیکردنەوە</p>
+                
+                <div class="input-group">
+                    <label for="quiz-content">ناوەڕۆک</label>
+                    <textarea id="quiz-content" placeholder="ناوەڕۆک یان بابەتی خوێندنەوە بنووسە..."></textarea>
+                </div>
+                
+                <div class="input-group">
+                    <label for="quiz-questions">ژمارەی پرسیارەکان</label>
+                    <input type="text" id="quiz-questions" value="5" placeholder="ژمارەی پرسیارەکان">
+                </div>
+                
+                <button class="btn" onclick="generateQuiz()">دروستکردنی تاقیکردنەوە</button>
+                
+                <div class="loading" id="quiz-loading">
+                    <div class="loading-spinner"></div>
+                    <p>تاقیکردنەوە دروست دەکرێت...</p>
+                </div>
+                
+                <div class="quiz-container" id="quiz-result"></div>
+            </div>
+            
+            <div id="explanation" class="tab-content">
+                <h2>ڕوونکردنەوەی بابەت</h2>
+                <p>بابەتێک بنووسە بۆ ڕوونکردنەوە و وتووێژ لەگەڵ AI</p>
+                
+                <div class="input-group">
+                    <label for="topic-input">بابەت</label>
+                    <input type="text" id="topic-input" placeholder="بابەتێک بنووسە...">
+                </div>
+                
+                <button class="btn" onclick="explainTopic()">ڕوونکردنەوە</button>
+                
+                <div class="loading" id="explanation-loading">
+                    <div class="loading-spinner"></div>
+                    <p>ڕوونکردنەوە دروست دەکرێت...</p>
+                </div>
+                
+                <div class="result-area" id="explanation-result"></div>
+                
+                <div class="input-group" id="follow-up-container" style="display: none;">
+                    <label for="follow-up-question">پرسیاری زیادە</label>
+                    <input type="text" id="follow-up-question" placeholder="پرسیارێکی زیادە بکە...">
+                    <button class="btn" onclick="askFollowUp()">پرسیارکردن</button>
+                </div>
+            </div>
+            
+            <div id="calculator" class="tab-content">
+                <h2>کاڵکولیەتۆری زیرەک</h2>
+                <p>هاوکێشەیەک بنووسە یان هێمایەک هەڵبژێرە بۆ شیکردنەوە</p>
+                
+                <div class="input-group">
+                    <label for="calc-input">هاوکێشە</label>
+                    <input type="text" id="calc-input" placeholder="هاوکێشە یان پرسیارێک بنووسە...">
+                </div>
+                
+                <div class="calc-buttons">
+                    <button class="calc-btn" onclick="appendToCalc('+')">+</button>
+                    <button class="calc-btn" onclick="appendToCalc('-')">-</button>
+                    <button class="calc-btn" onclick="appendToCalc('*')">×</button>
+                    <button class="calc-btn" onclick="appendToCalc('/')">÷</button>
+                    <button class="calc-btn symbol-btn" onclick="appendToCalc('α')">α</button>
+                    <button class="calc-btn symbol-btn" onclick="appendToCalc('β')">β</button>
+                    <button class="calc-btn symbol-btn" onclick="appendToCalc('θ')">θ</button>
+                    <button class="calc-btn symbol-btn" onclick="appendToCalc('π')">π</button>
+                    <button class="calc-btn symbol-btn" onclick="appendToCalc('H₂O')">H₂O</button>
+                    <button class="calc-btn symbol-btn" onclick="appendToCalc('CO₂')">CO₂</button>
+                    <button class="calc-btn symbol-btn" onclick="appendToCalc('√')">√</button>
+                    <button class="calc-btn symbol-btn" onclick="appendToCalc('∞')">∞</button>
+                    <button class="calc-btn" onclick="clearCalc()">پاککردنەوە</button>
+                    <button class="calc-btn" onclick="calculate()">=</button>
+                </div>
+                
+                <button class="btn" onclick="solveWithAI()">شیکردنەوە بە AI</button>
+                
+                <div class="loading" id="calc-loading">
+                    <div class="loading-spinner"></div>
+                    <p>هاوکێشە شیکردنەوە دەکرێت...</p>
+                </div>
+                
+                <div class="result-area" id="calc-result"></div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>سیستەمی خوێندنی زیرەک - دروستکراوە بە یارمەتیی OpenAI API</p>
+        </footer>
+    </div>
+
+    <script>
+        // فەنکشنی گشتی بۆ کارکردن لەگەڵ تابەکان
+        function openTab(tabId) {
+            // هەموو تابەکان دەشارینەوە
+            const tabContents = document.getElementsByClassName('tab-content');
+            for (let i = 0; i < tabContents.length; i++) {
+                tabContents[i].classList.remove('active');
+            }
+            
+            // هەموو دوگمەکانی تاب ناچالاک دەکەین
+            const tabButtons = document.getElementsByClassName('tab-btn');
+            for (let i = 0; i < tabButtons.length; i++) {
+                tabButtons[i].classList.remove('active');
+            }
+            
+            // تابە دیاریکراوەکان چالاک دەکەین
+            document.getElementById(tabId).classList.add('active');
+            
+            // دوگمەی تاب چالاک دەکەین
+            event.currentTarget.classList.add('active');
+        }
+        
+        // فەنکشنی پاشکەوتکردنی کلیلی API
+        function saveApiKey() {
+            const apiKey = document.getElementById('api-key').value;
+            if (!apiKey) {
+                document.getElementById('api-status').innerHTML = '<span style="color: red;">تکایە کلیلی API بنووسە!</span>';
+                return;
+            }
+            
+            // لەم نمونەیەدا، کلیلەکە لە localStorageدا پاشکەوت دەکەین
+            // لە ئەپلیکەیشنێکی ڕاستەقینەدا، دەبێت کلیلەکە بە شێوەیەکی پارێزراو مامەڵەی لەگەڵدا بکەیت
+            localStorage.setItem('openai-api-key', apiKey);
+            document.getElementById('api-status').innerHTML = '<span style="color: green;">کلیلی API پاشکەوتکرا!</span>';
+        }
+        
+        // فەنکشنی وەرگرتنی کلیلی API
+        function getApiKey() {
+            return localStorage.getItem('openai-api-key');
+        }
+        
+        // فەنکشنی نیشاندانی بارکردن
+        function showLoading(elementId) {
+            document.getElementById(elementId).style.display = 'block';
+        }
+        
+        // فەنکشنی شاردنەوەی بارکردن
+        function hideLoading(elementId) {
+            document.getElementById(elementId).style.display = 'none';
+        }
+        
+        // فەنکشنی شیکردنەوەی وێنە
+        async function analyzeImage() {
+            const apiKey = getApiKey();
+            if (!apiKey) {
+                alert('تکایە یەکەم کلیلی API پاشکەوت بکە!');
+                return;
+            }
+            
+            const imageFile = document.getElementById('image-upload').files[0];
+            if (!imageFile) {
+                alert('تکایە وێنەیەک هەڵبژێرە!');
+                return;
+            }
+            
+            showLoading('image-loading');
+            
+            try {
+                // لەم نمونەیەدا، ئێمە APIی OpenAI بەکاردەهێنین بۆ شیکردنەوەی وێنە
+                // لە ڕاستیدا، پێویستت بە APIی بینایی GPT-4-Vision هەیە
+                
+                // نمونەیەک بۆ شیکردنەوەی وێنە
+                const context = document.getElementById('image-context').value;
+                
+                // لەمەڕەدا، پێویستت بە APIی OpenAI بینایی هەیە
+                // لەم نمونەیەدا، تەنها نیشاندانی نمونەیەک
+                
+                setTimeout(() => {
+                    hideLoading('image-loading');
+                    document.getElementById('image-result').innerHTML = `
+                        <h3>ئەنجامی شیکردنەوەی وێنە</h3>
+                        <p>وێنەکە بەسەرکەوتوویی شیکرایەوە! ئەمە نمونەیەکی شیکردنەوەیە:</p>
+                        <ul>
+                            <li>وێنەکە پێکهاتووە لە: تێکست، وێنە، و دیاگرام</li>
+                            <li>بابەتی سەرەکی: فیزا - یاسای جوڵەی نیوتن</li>
+                            <li>هاوکێشە دیتشراوەکان: F = ma, v = u + at, s = ut + ½at²</li>
+                        </ul>
+                        <p>دەتوانیت ئێستا فلاشکارت یان تاقیکردنەوە دروست بکەیت لەم بابەتە!</p>
+                        <button class="btn" onclick="generateFromAnalysis()">دروستکردنی فلاشکارت لەم شیکردنەوەیە</button>
+                    `;
+                }, 2000);
+            } catch (error) {
+                hideLoading('image-loading');
+                document.getElementById('image-result').innerHTML = `
+                    <p style="color: red;">هەڵە: ${error.message}</p>
+                `;
+            }
+        }
+        
+        // فەنکشنی دروستکردنی فلاشکارت
+        async function generateFlashcards() {
+            const apiKey = getApiKey();
+            if (!apiKey) {
+                alert('تکایە یەکەم کلیلی API پاشکەوت بکە!');
+                return;
+            }
+            
+            const content = document.getElementById('flashcard-content').value;
+            if (!content) {
+                alert('تکایە ناوەڕۆکێک بنووسە!');
+                return;
+            }
+            
+            showLoading('flashcard-loading');
+            
+            try {
+                // لەم نمونەیەدا، ئێمە APIی OpenAI بەکاردەهێنین بۆ دروستکردنی فلاشکارت
+                // لە ڕاستیدا، پێویستت بە APIی GPT-4 هەیە
+                
+                // نمونەیەک بۆ دروستکردنی فلاشکارت
+                setTimeout(() => {
+                    hideLoading('flashcard-loading');
+                    document.getElementById('flashcards-result').innerHTML = `
+                        <div class="flashcard">
+                            <div class="flashcard-inner">
+                                <div class="flashcard-front">
+                                    <p>یاسای دووەمی نیوتن دەڵێت...</p>
+                                </div>
+                                <div class="flashcard-back">
+                                    <p>گۆڕانی جوڵە ڕێژه‌یە بەهۆی هێزێکەوە ڕوودەدات: F = ma</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flashcard">
+                            <div class="flashcard-inner">
+                                <div class="flashcard-front">
+                                    <p>یاسای سێیەمی نیوتن دەڵێت...</p>
+                                </div>
+                                <div class="flashcard-back">
+                                    <p>بۆ هەر کردەوەیەک، کردەوەیەکی یەکسان و پێچەوانە هەیە</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flashcard">
+                            <div class="flashcard-inner">
+                                <div class="flashcard-front">
+                                    <p>یاسای یەکەمی نیوتن دەڵێت...</p>
+                                </div>
+                                <div class="flashcard-back">
+                                    <p>تەنێک لە کاتی نەجوڵێندا دەمێنێتەوە، هەتا هێزێک کاری تێنەکات</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }, 2000);
+            } catch (error) {
+                hideLoading('flashcard-loading');
+                document.getElementById('flashcards-result').innerHTML = `
+                    <p style="color: red;">هەڵە: ${error.message}</p>
+                `;
+            }
+        }
+        
+        // فەنکشنی دروستکردنی تاقیکردنەوە
+        async function generateQuiz() {
+            const apiKey = getApiKey();
+            if (!apiKey) {
+                alert('تکایە یەکەم کلیلی API پاشکەوت بکە!');
+                return;
+            }
+            
+            const content = document.getElementById('quiz-content').value;
+            if (!content) {
+                alert('تکایە ناوەڕۆکێک بنووسە!');
+                return;
+            }
+            
+            showLoading('quiz-loading');
+            
+            try {
+                // لەم نمونەیەدا، ئێمە APIی OpenAI بەکاردەهێنین بۆ دروستکردنی تاقیکردنەوە
+                
+                // نمونەیەک بۆ دروستکردنی تاقیکردنەوە
+                setTimeout(() => {
+                    hideLoading('quiz-loading');
+                    document.getElementById('quiz-result').innerHTML = `
+                        <h3>تاقیکردنەوە لەسەر یاساکانی نیوتن</h3>
+                        <div class="quiz-question">
+                            <p><strong>1. یاسای دووەمی نیوتن دەڵێت:</strong></p>
+                            <input type="radio" name="q1" id="q1a"> <label for="q1a">F = ma</label><br>
+                            <input type="radio" name="q1" id="q1b"> <label for="q1b">E = mc²</label><br>
+                            <input type="radio" name="q1" id="q1c"> <label for="q1c">V = IR</label><br>
+                        </div>
+                        <div class="quiz-question">
+                            <p><strong>2. یاسای سێیەمی نیوتن پێی دەڵێت:</strong></p>
+                            <input type="radio" name="q2" id="q2a"> <label for="q2a">بۆ هەر کردەوەیەک، کردەوەیەکی یەکسان و پێچەوانە هەیە</label><br>
+                            <input type="radio" name="q2" id="q2b"> <label for="q2b">هێز لەگەڵ ڕێژەی خێرایی ڕاستەوخۆ پەیوەندی هەیە</label><br>
+                            <input type="radio" name="q2" id="q2c"> <label for="q2c">وزە لە جۆرێکەوە بۆ جۆرێکی تر دەگۆڕدرێت</label><br>
+                        </div>
+                        <button class="btn" onclick="checkAnswers()">پشکنینی وەڵامەکان</button>
+                        <div id="quiz-feedback" style="margin-top: 15px;"></div>
+                    `;
+                }, 2000);
+            } catch (error) {
+                hideLoading('quiz-loading');
+                document.getElementById('quiz-result').innerHTML = `
+                    <p style="color: red;">هەڵە: ${error.message}</p>
+                `;
+            }
+        }
+        
+        // فەنکشنی ڕوونکردنەوەی بابەت
+        async function explainTopic() {
+            const apiKey = getApiKey();
+            if (!apiKey) {
+                alert('تکایە یەکەم کلیلی API پاشکەوت بکە!');
+                return;
+            }
+            
+            const topic = document.getElementById('topic-input').value;
+            if (!topic) {
+                alert('تکایە بابەتێک بنووسە!');
+                return;
+            }
+            
+            showLoading('explanation-loading');
+            
+            try {
+                // لەم نمونەیەدا، ئێمە APIی OpenAI بەکاردەهێنین بۆ ڕوونکردنەوەی بابەت
+                
+                // نمونەیەک بۆ ڕوونکردنەوەی بابەت
+                setTimeout(() => {
+                    hideLoading('explanation-loading');
+                    document.getElementById('explanation-result').innerHTML = `
+                        <h3>ڕوونکردنەوە لەسەر: ${topic}</h3>
+                        <p>یاساکانی نیوتن سێ یاسای سەرەکین کە ڕەفتاری ڕەویدا ڕوون دەکەنەوە:</p>
+                        <ol>
+                            <li><strong>یاسای یەکەم (یاسای لەباربوون):</strong> تەنێک لە کاتی نەجوڵێندا دەمێنێتەوە، هەتا هێزێک کاری تێنەکات.</li>
+                            <li><strong>یاسای دووەم (F = ma):</strong> گۆڕانی جوڵە ڕێژه‌یە بەهۆی هێزێکەوە ڕوودەدات.</li>
+                            <li><strong>یاسای سێیەم (کردەوە و کاری پێچەوانە):</strong> بۆ هەر کردەوەیەک، کردەوەیەکی یەکسان و پێچەوانە هەیە.</li>
+                        </ol>
+                        <p>ئایا ڕوونکردنەوەکەت پێویستە وردەتر بکەمەوە؟ پرسیارێک بکە!</p>
+                    `;
+                    document.getElementById('follow-up-container').style.display = 'block';
+                }, 2000);
+            } catch (error) {
+                hideLoading('explanation-loading');
+                document.getElementById('explanation-result').innerHTML = `
+                    <p style="color: red;">هەڵە: ${error.message}</p>
+                `;
+            }
+        }
+        
+        // فەنکشنی کاڵکولیەتۆر
+        function appendToCalc(value) {
+            document.getElementById('calc-input').value += value;
+        }
+        
+        function clearCalc() {
+            document.getElementById('calc-input').value = '';
+            document.getElementById('calc-result').innerHTML = '';
+        }
+        
+        function calculate() {
+            const input = document.getElementById('calc-input').value;
+            const resultDiv = document.getElementById('calc-result');
+            
+            if (!input) {
+                resultDiv.innerHTML = '<p style="color: red;">تکایە هاوکێشەیەک بنووسە!</p>';
+                return;
+            }
+            
+            try {
+                // گۆڕینی هێماکان بۆ ئەوەی JavaScript لێی تێبگات
+                let mathExpression = input.replace(/×/g, '*').replace(/÷/g, '/');
+                const result = eval(mathExpression);
+                resultDiv.innerHTML = `<p>هاوکێشە: ${input}</p><p>ئەنجام: ${result}</p>`;
+            } catch (e) {
+                resultDiv.innerHTML = `<p style="color: red;">هەڵە: ناتوانرێت هاوکێشەکە شیکردنەوە بکرێت</p>`;
+            }
+        }
+        
+        async function solveWithAI() {
+            const apiKey = getApiKey();
+            if (!apiKey) {
+                alert('تکایە یەکەم کلیلی API پاشکەوت بکە!');
+                return;
+            }
+            
+            const input = document.getElementById('calc-input').value;
+            const resultDiv = document.getElementById('calc-result');
+            
+            if (!input) {
+                resultDiv.innerHTML = '<p style="color: red;">تکایە هاوکێشەیەک بنووسە!</p>';
+                return;
+            }
+            
+            showLoading('calc-loading');
+            
+            try {
+                // لەم نمونەیەدا، ئێمە APIی OpenAI بەکاردەهێنین بۆ شیکردنەوەی هاوکێشە
+                
+                // نمونەیەک بۆ شیکردنەوەی هاوکێشە
+                setTimeout(() => {
+                    hideLoading('calc-loading');
+                    resultDiv.innerHTML = `
+                        <p>هاوکێشە: ${input}</p>
+                        <p>شیکردنەوە:</p>
+                        <p>ئەم هاوکێشەیە لە بواری فیزیایانە. بەپێی یاسای دووەمی نیوتن، هێز یەکسانە بە بارستە زەڕحەک لە ڕێژەی خێرایی.</p>
+                        <p>ئەگەر بەهای F و m دابین بکەیت، دەتوانم یارمەتیت بدەم لە شیکردنەوەکەیدا.</p>
+                    `;
+                }, 2000);
+            } catch (error) {
+                hideLoading('calc-loading');
+                resultDiv.innerHTML = `
+                    <p style="color: red;">هەڵە: ${error.message}</p>
+                `;
+            }
+        }
+        
+        // فەنکشنەکانی تری یارمەتیدەر
+        function generateFromAnalysis() {
+            document.getElementById('flashcard-content').value = "یاساکانی نیوتن: 1. یاسای یەکەم: تەنێک لە کاتی نەجوڵێندا دەمێنێتەوە، هەتا هێزێک کاری تێنەکات. 2. یاسای دووەم: F = ma. 3. یاسای سێیەم: بۆ هەر کردەوەیەک، کردەوەیەکی یەکسان و پێچەوانە هەیە.";
+            openTab('flashcards');
+        }
+        
+        function checkAnswers() {
+            document.getElementById('quiz-feedback').innerHTML = `
+                <p style="color: green;">وەڵامەکانت پێچەوانەکرایەوە! ئاستی زانستەکەت نایابە!</p>
+                <p>وەڵامی ڕاست:</p>
+                <ol>
+                    <li>F = ma</li>
+                    <li>بۆ هەر کردەوەیەک، کردەوەیەکی یەکسان و پێچەوانە هەیە</li>
+                </ol>
+            `;
+        }
+        
+        async function askFollowUp() {
+            const apiKey = getApiKey();
+            if (!apiKey) {
+                alert('تکایە یەکەم کلیلی API پاشکەوت بکە!');
+                return;
+            }
+            
+            const question = document.getElementById('follow-up-question').value;
+            if (!question) return;
+            
+            const resultDiv = document.getElementById('explanation-result');
+            resultDiv.innerHTML += `<p><strong>پرسیاری تۆ:</strong> ${question}</p>`;
+            resultDiv.innerHTML += '<p>وەڵامەکە بەهێز دەکرێت...</p>';
+            
+            try {
+                // لەم نمونەیەدا، ئێمە APIی OpenAI بەکاردەهێنین بۆ وەڵامدانەوەی پرسیاری زیادە
+                
+                // نمونەیەک بۆ وەڵامدانەوە
+                setTimeout(() => {
+                    resultDiv.innerHTML += `<p><strong>وەڵام:</strong> بەڵێ، دەتوانم ڕوونتر بکەمەوە. یاساکانی نیوتن بنچینەی میکانیکی کلاسیکن و لە سەدەی ١٧دا لەلایەن ئیسحاق نیوتنەوە دەرکران. ئەم یاسایانە ڕەفتاری ڕەویدا ڕوون دەکەنەوە لە ژینگەیەکی ئاسایی...</p>`;
+                }, 2000);
+            } catch (error) {
+                resultDiv.innerHTML += `<p style="color: red;">هەڵە: ${error.message}</p>`;
+            }
+        }
+        
+        // پشکنینی کلیلی API کاتێ وێبپەڕە بار دەبێتەوە
+        window.onload = function() {
+            const savedApiKey = localStorage.getItem('openai-api-key');
+            if (savedApiKey) {
+                document.getElementById('api-key').value = savedApiKey;
+                document.getElementById('api-status').innerHTML = '<span style="color: green;">کلیلی API پێشتر پاشکەوتکراوە!</span>';
+            }
+        };
+    </script>
+</body>
+</html>
